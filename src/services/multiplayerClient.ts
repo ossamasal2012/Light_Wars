@@ -1,15 +1,6 @@
 import type {RoomState} from '../game/types';
 
-export interface PublicRoomSummary {
-  code: string;
-  mode: 'ffa' | 'teams';
-  playerCount: number;
-  maxPlayers: number;
-  status: 'waiting';
-}
-
 export type ServerEvent =
-  | {type: 'room:list'; rooms: PublicRoomSummary[]}
   | {type: 'session:welcome'; playerId: string}
   | {type: 'room:state'; room: RoomState}
   | {type: 'room:error'; message: string}
@@ -48,11 +39,7 @@ export type ServerEvent =
 
 export function resolveDefaultWsUrl(): string {
   const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('lw_server_ws') : null;
-  const isOldPreviewServer = Boolean(saved?.includes('ais-pre-qkohqd4qik7wmzqpjbviwp-370149822309'));
-  if (isOldPreviewServer && typeof localStorage !== 'undefined') {
-    localStorage.removeItem('lw_server_ws');
-  }
-  if (!isOldPreviewServer && saved && (saved.startsWith('ws://') || saved.startsWith('wss://'))) {
+  if (saved && (saved.startsWith('ws://') || saved.startsWith('wss://'))) {
     return saved;
   }
 
@@ -64,7 +51,7 @@ export function resolveDefaultWsUrl(): string {
 
     // GitHub Pages is static hosting, so multiplayer must use an external server.
     if (hostname.endsWith('github.io')) {
-      return 'wss://light-wars-ossama-match-server.onrender.com/ws';
+      return 'wss://ais-pre-qkohqd4qik7wmzqpjbviwp-370149822309.europe-west2.run.app/ws';
     }
 
     // Local development serves the WebSocket endpoint from server.ts.
@@ -77,7 +64,7 @@ export function resolveDefaultWsUrl(): string {
     return `${proto}//${host}/ws`;
   }
 
-  return 'wss://light-wars-ossama-match-server.onrender.com/ws';
+  return 'wss://ais-pre-qkohqd4qik7wmzqpjbviwp-370149822309.europe-west2.run.app/ws';
 }
 
 export class MultiplayerClient {
@@ -115,7 +102,7 @@ export class MultiplayerClient {
             settled = true;
             reject(new Error('Connection timeout'));
           }
-        }, 75000);
+        }, 5500);
 
         ws.onopen = () => {
           window.clearTimeout(timer);
