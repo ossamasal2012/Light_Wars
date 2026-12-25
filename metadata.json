@@ -1,0 +1,6 @@
+{
+  "name": "Light Wars AR",
+  "description": "Augmented Reality Laser Tag Party game with online multiplayer rooms, Solo Drones, modular Blaster Gunsmith, and Shaka Pass progression for Android and Web.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

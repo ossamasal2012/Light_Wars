@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1324" />
+      <stop offset="100%" stop-color="#05080F" />
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#06B6D4" stroke-width="14" stroke-opacity="0.3" />
+  <circle cx="256" cy="256" r="118" fill="none" stroke="#22D3EE" stroke-width="8" stroke-dasharray="32 18" />
+  <path d="M256 64 L256 122 M256 390 L256 448 M64 256 L122 256 M390 256 L448 256" stroke="#22D3EE" stroke-width="14" stroke-linecap="round" />
+  <polygon points="256,144 338,256 256,368 174,256" fill="none" stroke="url(#beam)" stroke-width="16" stroke-linejoin="round" />
+  <circle cx="256" cy="256" r="34" fill="#F59E0B" />
+  <circle cx="256" cy="256" r="14" fill="#FEF3C7" />
+</svg>
