@@ -1,4 +1,3 @@
-import {Haptics, ImpactStyle} from '@capacitor/haptics';
 import type {BlasterClass} from '../game/types';
 
 class SoundEngine {
@@ -21,23 +20,17 @@ class SoundEngine {
   }
 
   public triggerHaptic(level: 'light' | 'medium' | 'heavy') {
-    if (typeof window === 'undefined') return;
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
     try {
-      const style =
+      const pattern =
         level === 'heavy'
-          ? ImpactStyle.Heavy
+          ? [45, 25, 65]
           : level === 'medium'
-            ? ImpactStyle.Medium
-            : ImpactStyle.Light;
-      Haptics.impact({style}).catch(() => {
-        if ('vibrate' in navigator) {
-          navigator.vibrate(level === 'heavy' ? [45, 25, 65] : level === 'medium' ? 28 : 14);
-        }
-      });
+            ? 28
+            : 14;
+      navigator.vibrate(pattern);
     } catch {
-      if ('vibrate' in navigator) {
-        navigator.vibrate(level === 'heavy' ? 50 : 18);
-      }
+      // Vibration is optional and may be unavailable or blocked by the browser.
     }
   }
 
