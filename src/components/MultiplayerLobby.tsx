@@ -118,7 +118,9 @@ export const MultiplayerLobby: React.FC<MultiplayerLobbyProps> = ({
 
   const copyInvite = () => {
     if (!roomState) return;
-    const shareUrl = `${window.location.origin}/?room=${roomState.code}`;
+    const inviteUrl = new URL(window.location.href);
+    inviteUrl.searchParams.set('room', roomState.code);
+    const shareUrl = inviteUrl.toString();
     navigator.clipboard?.writeText(shareUrl).catch(() => {});
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
@@ -169,7 +171,7 @@ export const MultiplayerLobby: React.FC<MultiplayerLobbyProps> = ({
         {showServerCfg && (
           <div className="mt-4 rounded-xl border border-slate-700 bg-[#0E1522] p-4">
             <label htmlFor="ws-server-url" className="block text-xs font-semibold text-slate-300 mb-1.5">
-              WebSocket Match Server URL (Used by Android APK & Web Clients)
+              WebSocket Match Server URL (Website Multiplayer)
             </label>
             <div className="flex gap-2">
               <input
