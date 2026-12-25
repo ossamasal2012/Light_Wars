@@ -33,7 +33,7 @@ jobs:
         run: npm run build
         env:
           VITE_BASE_PATH: /Light_Wars/
-          VITE_WS_URL: ${{ vars.VITE_WS_URL }}
+          VITE_WS_URL: ${{ vars.VITE_WS_URL || 'wss://light-wars-ossama-match-server.onrender.com/ws' }}
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
