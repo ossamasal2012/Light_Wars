@@ -1,22 +1,46 @@
-# Light Wars AR — Laser Tag Party (Android & Web)
+# Light Wars — Browser Game
 
-Augmented Reality Laser Tag Party game with **Solo Drones**, **Online Multiplayer Rooms (FFA up to 4P / Teams 3v3)**, **Build Your Blaster Gunsmith**, **Shaka Pass**, and **Capacitor Android APK** build support.
+Light Wars is a browser-based 3D laser-tag game. Open the website in a modern browser; no APK, Android project, or native installation is required.
 
-## Features
-- **AR Camera + Computer Vision Target Lock**: Live rear-camera feed with silhouette & motion detection, plus an interactive 3D Holo Arena fallback.
-- **Phone-as-a-Blaster**: Gyroscope & touch/mouse aiming, recoil, reload, Visor Shield cover-recharge mechanic, and Capacitor Haptics vibration.
-- **Online Multiplayer Server (`server.ts`)**: Authoritative Express + WebSocket match server supporting private 6-character Room Codes, FFA & Teams 3v3, real-time hit registration, and respawns.
-- **Modular Blaster Gunsmith**: 6 Blaster Chassis (`Viper`, `Onyx`, `Condor`, `Piranha`, `Mantis`, `Gepard`), Optics, Emitters, Grips, Lasers, Power Cells, Finishes, and Beam Colors.
-- **Shaka Pass & Supply Drops**: Earn XP from every match to unlock tiers and open Supply Drops.
+## Website features
 
-## Build Android APK Automatically via GitHub Actions
-1. Push this repository to `https://github.com/ossamasal2012/Light_Wars`.
-2. Open the **Actions** tab on GitHub — the **Build Light Wars AR Android APK** workflow runs automatically.
-3. Download the compiled `LightWarsAR-debug.apk` artifact directly to your Android phone.
+- 3D arena and solo drone mode.
+- Online multiplayer rooms (FFA and teams) using a WebSocket match server.
+- Equipment customization and Shaka Pass progression.
+- Camera, touch, pointer, keyboard, and device-orientation browser APIs where supported by the browser and device.
+- Player progress is stored in the browser's local storage.
 
-## Run Locally
+## Live website
+
+The GitHub Pages workflow publishes the site from the `main` branch:
+
+https://ossamasal2012.github.io/Light_Wars/
+
+Every push to `main` rebuilds and deploys the website automatically. The first deployment may take a few minutes to become available.
+
+## Multiplayer server
+
+GitHub Pages hosts static website files and does not run Node.js or WebSocket servers. The browser client therefore connects to the external WebSocket endpoint configured in `src/services/multiplayerClient.ts`.
+
+To use a different backend, define the GitHub Actions repository variable `VITE_WS_URL` with a secure WebSocket URL ending in `/ws`. The deployment workflow passes this variable into the website build. For self-hosting, deploy `server.ts` to a Node.js host that supports persistent WebSocket connections.
+
+## Run locally
+
+Requires Node.js 24 or newer.
+
 ```bash
 npm install
 npm run dev
 ```
-Server runs on `http://localhost:3000` with WebSocket endpoint at `/ws`.
+
+Open http://localhost:3000. The local Express server also exposes the WebSocket endpoint at `ws://localhost:3000/ws`.
+
+## Build static website files
+
+```bash
+npm install
+npm run build
+npm run preview
+```
+
+The production website is generated in `dist/`.
