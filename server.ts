@@ -60,6 +60,28 @@ function sendJson(ws: WebSocket, payload: unknown) {
   }
 }
 
+function getOpenRoomDirectory() {
+  return Array.from(rooms.values())
+    .filter((room) => room.status === 'waiting' && room.players.size < room.maxPlayers)
+    .map((room) => ({
+      code: room.code,
+      mode: room.mode,
+      playerCount: room.players.size,
+      maxPlayers: room.maxPlayers,
+      status: 'waiting' as const,
+    }))
+    .sort((a, b) => a.code.localeCompare(b.code));
+}
+
+function sendRoomDirectory(ws: WebSocket) {
+  sendJson(ws, {type: 'room:list', rooms: getOpenRoomDirectory()});
+}
+
+function broadcastRoomDirectory() {
+  const payload = {type: 'room:list', rooms: getOpenRoomDirectory()};
+  for (const ws of clientMeta.keys()) sendJson(ws, payload);
+}
+
 function broadcastToRoom(roomCode: string, payload: unknown, exclude?: WebSocket) {
   const serialized = JSON.stringify(payload);
   for (const [ws, meta] of clientMeta.entries()) {
@@ -133,6 +155,7 @@ function leaveCurrentRoom(ws: WebSocket) {
 
   if (room.players.size === 0) {
     rooms.delete(oldCode);
+    broadcastRoomDirectory();
     return;
   }
 
@@ -142,6 +165,7 @@ function leaveCurrentRoom(ws: WebSocket) {
   }
 
   broadcastToRoom(oldCode, {type: 'room:state', room: serializeRoom(room)});
+  broadcastRoomDirectory();
 }
 
 async function startServer() {
@@ -183,6 +207,7 @@ async function startServer() {
     const playerId = `p_${Math.random().toString(36).slice(2, 10)}`;
     clientMeta.set(ws, {playerId, roomCode: null});
     sendJson(ws, {type: 'session:welcome', playerId});
+    sendRoomDirectory(ws);
 
     ws.on('message', (raw) => {
       let msg: Record<string, unknown>;
@@ -195,6 +220,11 @@ async function startServer() {
       const meta = clientMeta.get(ws);
       if (!meta) return;
       const type = String(msg.type || '');
+
+      if (type === 'room:list') {
+        sendRoomDirectory(ws);
+        return;
+      }
 
       if (type === 'room:create') {
         leaveCurrentRoom(ws);
@@ -245,6 +275,7 @@ async function startServer() {
         rooms.set(code, room);
         meta.roomCode = code;
         sendJson(ws, {type: 'room:state', room: serializeRoom(room)});
+        broadcastRoomDirectory();
         return;
       }
 
@@ -286,6 +317,7 @@ async function startServer() {
         room.players.set(meta.playerId, player);
         meta.roomCode = code;
         broadcastToRoom(code, {type: 'room:state', room: serializeRoom(room)});
+        broadcastRoomDirectory();
         return;
       }
 
@@ -449,6 +481,7 @@ async function startServer() {
         if (room.countdownSec <= 0) {
           room.status = 'active';
           room.countdownSec = 0;
+          broadcastRoomDirectory();
         }
         broadcastToRoom(room.code, {type: 'room:state', room: serializeRoom(room)});
         continue;
