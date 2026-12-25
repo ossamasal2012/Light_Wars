@@ -4,6 +4,8 @@ import path from 'node:path';
 import {defineConfig} from 'vite';
 
 export default defineConfig({
+  // GitHub Pages publishes this repository under /Light_Wars/.
+  // Local development and other hosts can keep the default root path.
   base: process.env.VITE_BASE_PATH || '/',
   plugins: [react(), tailwindcss()],
   optimizeDeps: {
