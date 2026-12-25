@@ -42,12 +42,29 @@ export function resolveDefaultWsUrl(): string {
   if (saved && (saved.startsWith('ws://') || saved.startsWith('wss://'))) {
     return saved;
   }
+
   const envUrl = (import.meta as unknown as {env?: Record<string, string>}).env?.VITE_WS_URL;
   if (envUrl) return envUrl;
-  if (typeof window !== 'undefined' && window.location.protocol.startsWith('http')) {
-    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    return `${proto}//${window.location.host}/ws`;
+
+  if (typeof window !== 'undefined') {
+    const {hostname, protocol, host} = window.location;
+
+    // GitHub Pages serves static files only, so multiplayer uses the configured
+    // external WebSocket server rather than trying to open /ws on github.io.
+    if (hostname.endsWith('github.io')) {
+      return 'wss://ais-pre-qkohqd4qik7wmzqpjbviwp-370149822309.europe-west2.run.app/ws';
+    }
+
+    // Local development runs the WebSocket server in server.ts on port 3000.
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return `ws://${host}/ws`;
+    }
+
+    // Self-hosted deployments can serve the WebSocket endpoint on the same origin.
+    const proto = protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${proto}//${host}/ws`;
   }
+
   return 'wss://ais-pre-qkohqd4qik7wmzqpjbviwp-370149822309.europe-west2.run.app/ws';
 }
 
