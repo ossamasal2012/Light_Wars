@@ -20,9 +20,18 @@ Every push to `main` rebuilds and deploys the website automatically. The first d
 
 ## Multiplayer server
 
-GitHub Pages hosts static website files and does not run Node.js or WebSocket servers. The browser client therefore connects to the external WebSocket endpoint configured in `src/services/multiplayerClient.ts`.
+The multiplayer server is a separate Node.js WebSocket service. The repository includes a Render Blueprint in `render.yaml` that deploys it in the Frankfurt region and exposes the health endpoint at `/api/health`.
 
-To use a different backend, define the GitHub Actions repository variable `VITE_WS_URL` with a secure WebSocket URL ending in `/ws`. The deployment workflow passes this variable into the website build. For self-hosting, deploy `server.ts` to a Node.js host that supports persistent WebSocket connections.
+### First-time server setup
+
+1. Sign in to Render and choose **New → Blueprint**.
+2. Connect this public repository: `ossamasal2012/Light_Wars`.
+3. Review the service named `light-wars-ossama-match-server` and deploy it.
+4. Its WebSocket address is `wss://light-wars-ossama-match-server.onrender.com/ws`.
+
+The GitHub Pages build now uses this address by default. To use another host, add or change the repository Actions variable `VITE_WS_URL` to a `wss://.../ws` address.
+
+The free Render instance can sleep after 15 minutes without incoming traffic and may take about a minute to wake. Its in-memory rooms are temporary and are cleared when the server restarts. Use a paid always-on instance and shared storage for a production service that needs consistent availability.
 
 ## Run locally
 
