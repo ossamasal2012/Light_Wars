@@ -2,7 +2,6 @@ import React from 'react';
 import {Award, Crosshair, Users, Wrench} from 'lucide-react';
 import type {PlayerProfile} from '../game/types';
 import {BlasterPreview3D} from './BlasterPreview3D';
-import {PWAInstallButton} from './PWAInstallButton';
 
 interface TitleScreenProps {
   profile: PlayerProfile;
@@ -10,7 +9,6 @@ interface TitleScreenProps {
   onOpenMultiplayer: () => void;
   onOpenArmory: () => void;
   onOpenPass: () => void;
-  onOpenAndroidGuide: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
@@ -19,7 +17,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onOpenMultiplayer,
   onOpenArmory,
   onOpenPass,
-  onOpenAndroidGuide,
 }) => {
   return (
     <div className="relative w-full h-full bg-[#070B12] text-slate-100 overflow-hidden flex flex-col justify-between p-5 sm:p-8">
@@ -32,7 +29,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         }}
       />
 
-      {/* Top Row: Player Summary & Android/PWA Install */}
+      {/* Top Row: Player Summary */}
       <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 text-xs text-slate-400">
           <span className="font-display font-bold text-slate-100 tracking-wide">
@@ -44,7 +41,6 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <span className="font-mono-num">{profile.bestSoloScore} Best</span>
         </div>
 
-        <PWAInstallButton onOpenAndroidGuide={onOpenAndroidGuide} />
       </div>
 
       {/* Main Split Stage: Left Title Lockup + CTAs | Right 3D Blaster Showcase */}
