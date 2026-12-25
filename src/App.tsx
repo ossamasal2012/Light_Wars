@@ -1,6 +1,4 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {ScreenOrientation} from '@capacitor/screen-orientation';
-import {AndroidGuideModal} from './components/AndroidGuideModal';
 import {
   ARCombatViewport,
   type CombatControlsHandle,
@@ -97,8 +95,6 @@ export default function App() {
   const [roomState, setRoomState] = useState<RoomState | null>(null);
   const [localPlayerId, setLocalPlayerId] = useState<string | null>(null);
   const [matchResult, setMatchResult] = useState<MatchResultSnapshot | null>(null);
-  const [showAndroidGuide, setShowAndroidGuide] = useState(false);
-  const [showGithubToast, setShowGithubToast] = useState(false);
 
   const controlsRef = useRef<CombatControlsHandle | null>(null);
 
@@ -109,11 +105,6 @@ export default function App() {
       // ignore quota
     }
   }, [profile]);
-
-  // Lock landscape on Android Capacitor native runtime
-  useEffect(() => {
-    ScreenOrientation.lock({orientation: 'landscape'}).catch(() => {});
-  }, []);
 
   // Mirror game state to document.body.dataset.state
   useEffect(() => {
@@ -135,7 +126,7 @@ export default function App() {
 
   // Enter / Space on Title screen starts Solo Drones
   useEffect(() => {
-    if (screen !== 'title' || showAndroidGuide) return;
+    if (screen !== 'title') return;
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'Enter' || e.code === 'Space') {
         e.preventDefault();
@@ -144,7 +135,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, showAndroidGuide, handleStartSolo]);
+  }, [screen, handleStartSolo]);
 
   // Transition into multiplayer combat when server room becomes active
   useEffect(() => {
@@ -266,7 +257,6 @@ export default function App() {
           onOpenMultiplayer={() => setScreen('lobby')}
           onOpenArmory={() => setScreen('armory')}
           onOpenPass={() => setScreen('pass')}
-          onOpenAndroidGuide={() => setShowAndroidGuide(true)}
         />
       )}
 
@@ -352,25 +342,6 @@ export default function App() {
         />
       )}
 
-      {showAndroidGuide && (
-        <AndroidGuideModal
-          onClose={() => setShowAndroidGuide(false)}
-          onTriggerGithubPanel={() => setShowGithubToast(true)}
-        />
-      )}
-
-      {showGithubToast && (
-        <div className="fixed bottom-4 right-4 z-50 rounded-lg border border-emerald-500/60 bg-[#0E1522] px-4 py-3 text-xs text-emerald-200 shadow-lg flex items-center gap-3">
-          <span>Use the GitHub button in chat or top bar to push to ossamasal2012/Light_Wars.</span>
-          <button
-            type="button"
-            onClick={() => setShowGithubToast(false)}
-            className="text-slate-400 hover:text-white font-semibold"
-          >
-            OK
-          </button>
-        </div>
-      )}
     </main>
   );
 }
